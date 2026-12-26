@@ -130,10 +130,14 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: DIET ==================== -->
+    <!-- ==================== TAB 3: DIET (6 WEEKS) ==================== -->
     <section id="tab-diet" class="tab-panel hidden space-y-4">
       <div class="glass-card p-4">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-3">Daily Macros Target</h2>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400">6-Week Diet Plan</h2>
+          <span class="text-[11px] text-emerald-400 font-medium" id="diet-week-theme"></span>
+        </div>
+        <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1 mb-3" id="diet-week-pills"></div>
         <div class="grid grid-cols-4 gap-2 text-center">
           <div class="bg-zinc-900 rounded-xl p-2 border border-zinc-800">
             <div class="text-sm font-bold text-white">2,000</div>
@@ -351,13 +355,79 @@
       }
     ];
 
-    const DIET_MEALS = [
-      { id: 'm1', time: '7:15 AM', name: 'Early Morning', macros: '45 kcal • 1P 1C 4F', desc: '500 ml lukewarm water + pinch rock salt + ½ lemon. 5 soaked almonds + 2 walnut halves. Black coffee/green tea.' },
-      { id: 'm2', time: '8:15 AM', name: 'Breakfast', macros: '460 kcal • 34P 44C 16F', desc: '3 whole eggs + 2 egg whites, 40g oats + 100 ml toned milk + 10g chia + ½ apple (or 100g low-fat paneer bhurji + 1 scoop whey + 2 phulkas).' },
-      { id: 'm3', time: '11:30 AM', name: 'Mid-Morning Snack', macros: '160 kcal • 10P 22C 3F', desc: '1 medium guava/orange + 150g plain curd (or 100g Greek yogurt) with roasted jeera.' },
-      { id: 'm4', time: '1:30 PM', name: 'Lunch + 10m Walk', macros: '560 kcal • 44P 58C 16F', desc: '150g raw chicken/fish (or 120g low-fat paneer), 120g cooked brown rice or 2 rotis, 100g dal, 150g salad, 100g sabzi.' },
-      { id: 'm5', time: '4:45 PM', name: 'Pre-Workout', macros: '210 kcal • 25P 23C 2F', desc: '1 scoop Whey Protein in 250 ml water + 1 small banana.' },
-      { id: 'm6', time: '7:30 / 9:00 PM', name: 'Dinner', macros: '515 kcal • 31P 50C 20F', desc: '120g chicken/fish/paneer (or 4 whites + 1 whole egg), 1.5 jowar/wheat rotis, 150g palak/methi/broccoli, 100g dal soup.' }
+    const DIET_WEEKS = [
+      {
+        week: 'Wk 1',
+        theme: 'Foundation',
+        meals: [
+          { id: 'm1', time: '7:15 AM', name: 'Early Morning', macros: '45 kcal • 1P 1C 4F', desc: '500 ml lukewarm water + pinch rock salt + ½ lemon. 5 soaked almonds + 2 walnut halves. Black coffee/green tea.' },
+          { id: 'm2', time: '8:15 AM', name: 'Breakfast', macros: '460 kcal • 34P 44C 16F', desc: '3 whole eggs + 2 egg whites, 40g oats + 100 ml toned milk + 10g chia + ½ apple (or 100g low-fat paneer bhurji + 1 scoop whey + 2 phulkas).' },
+          { id: 'm3', time: '11:30 AM', name: 'Mid-Morning Snack', macros: '160 kcal • 10P 22C 3F', desc: '1 medium guava/orange + 150g plain curd (or 100g Greek yogurt) with roasted jeera.' },
+          { id: 'm4', time: '1:30 PM', name: 'Lunch + 10m Walk', macros: '560 kcal • 44P 58C 16F', desc: '150g raw chicken breast curry (or fish/120g low-fat paneer), 120g cooked brown rice or 2 rotis, 100g moong dal, 150g salad, 100g bhindi.' },
+          { id: 'm5', time: '4:45 PM', name: 'Pre-Workout', macros: '210 kcal • 25P 23C 2F', desc: '1 scoop Whey Protein in 250 ml water + 1 small banana.' },
+          { id: 'm6', time: '7:30 / 9:00 PM', name: 'Dinner', macros: '515 kcal • 31P 50C 20F', desc: '120g grilled chicken/fish/paneer (or 4 whites + 1 whole egg), 1.5 jowar/wheat rotis, 150g palak sabzi, 100g dal soup.' }
+        ]
+      },
+      {
+        week: 'Wk 2',
+        theme: 'Gut & Fiber Boost',
+        meals: [
+          { id: 'm1', time: '7:15 AM', name: 'Early Morning', macros: '45 kcal • 1P 1C 4F', desc: '500 ml lukewarm jeera water. 5 soaked almonds + 2 walnut halves. Black coffee/green tea.' },
+          { id: 'm2', time: '8:15 AM', name: 'Breakfast', macros: '460 kcal • 34P 44C 16F', desc: '2-egg spinach omelette + 2 boiled egg whites + 2 moong dal chillas (with mint chutney).' },
+          { id: 'm3', time: '11:30 AM', name: 'Mid-Morning Snack', macros: '160 kcal • 10P 22C 3F', desc: '1 medium pear/apple + 200 ml spiced chaas (buttermilk) + 1 tbsp roasted flaxseeds.' },
+          { id: 'm4', time: '1:30 PM', name: 'Lunch + 10m Walk', macros: '560 kcal • 44P 58C 16F', desc: '150g pepper chicken fry (or grilled basa fish), 2 jowar bhakris/rotis, 100g masoor dal, 150g kachumber salad, 100g gobhi.' },
+          { id: 'm5', time: '4:45 PM', name: 'Pre-Workout', macros: '210 kcal • 25P 23C 2F', desc: '1 scoop Whey Protein in 250 ml water + 1 small banana (or 2 dates).' },
+          { id: 'm6', time: '7:30 / 9:00 PM', name: 'Dinner', macros: '515 kcal • 31P 50C 20F', desc: '120g low-fat paneer tikka (or chicken), 1.5 whole-wheat rotis, 150g methi sabzi, 100g plain curd.' }
+        ]
+      },
+      {
+        week: 'Wk 3',
+        theme: 'Omega-3 & Focus',
+        meals: [
+          { id: 'm1', time: '7:15 AM', name: 'Early Morning', macros: '45 kcal • 1P 1C 4F', desc: '500 ml lukewarm water + ½ lemon. 5 soaked almonds + 3 walnut halves. Green tea.' },
+          { id: 'm2', time: '8:15 AM', name: 'Breakfast', macros: '460 kcal • 34P 44C 16F', desc: '3 whole eggs + 2 whites bhurji with capsicum & tomato + 1 multigrain toast + 40g overnight oats with chia.' },
+          { id: 'm3', time: '11:30 AM', name: 'Mid-Morning Snack', macros: '160 kcal • 10P 22C 3F', desc: '150g papaya bowl + 100g plain Greek yogurt (or hung curd).' },
+          { id: 'm4', time: '1:30 PM', name: 'Lunch + 10m Walk', macros: '560 kcal • 44P 58C 16F', desc: '150g Surmai/Rohu fish curry (or chicken), 120g cooked parboiled rice, 100g toor dal, 150g cucumber-beet salad, 100g French beans.' },
+          { id: 'm5', time: '4:45 PM', name: 'Pre-Workout', macros: '210 kcal • 25P 23C 2F', desc: '1 scoop Whey Protein in water + 1 small banana.' },
+          { id: 'm6', time: '7:30 / 9:00 PM', name: 'Dinner', macros: '515 kcal • 31P 50C 20F', desc: '120g lemon-herb chicken (or 100g paneer), 1.5 bajra/wheat rotis, 150g sautéed broccoli & beans, 100g clear dal soup.' }
+        ]
+      },
+      {
+        week: 'Wk 4',
+        theme: 'Insulin Sensitivity',
+        meals: [
+          { id: 'm1', time: '7:15 AM', name: 'Early Morning', macros: '45 kcal • 1P 1C 4F', desc: '500 ml lukewarm water + pinch cinnamon/methi seed water. 5 soaked almonds + 2 walnuts.' },
+          { id: 'm2', time: '8:15 AM', name: 'Breakfast', macros: '460 kcal • 34P 44C 16F', desc: 'Besan chilla (60g besan, onion, coriander) + 3 boiled egg whites + 1 whole egg + 1 scoop whey (veg swap).' },
+          { id: 'm3', time: '11:30 AM', name: 'Mid-Morning Snack', macros: '160 kcal • 10P 22C 3F', desc: '1 medium guava + 150g plain dahi with black salt & jeera.' },
+          { id: 'm4', time: '1:30 PM', name: 'Lunch + 10m Walk', macros: '560 kcal • 44P 58C 16F', desc: '150g tandoori chicken breast (no butter), 2 jowar rotis, 100g rajma/chole (light oil), 150g salad, 100g lauki/tinda.' },
+          { id: 'm5', time: '4:45 PM', name: 'Pre-Workout', macros: '210 kcal • 25P 23C 2F', desc: '1 scoop Whey Protein in water + 1 small apple or banana.' },
+          { id: 'm6', time: '7:30 / 9:00 PM', name: 'Dinner', macros: '515 kcal • 31P 50C 20F', desc: '4 egg whites + 1 whole egg curry (or 120g fish), 1.5 whole-wheat rotis, 150g palak-paneer (low fat, light oil).' }
+        ]
+      },
+      {
+        week: 'Wk 5',
+        theme: 'Lean Strength',
+        meals: [
+          { id: 'm1', time: '7:15 AM', name: 'Early Morning', macros: '45 kcal • 1P 1C 4F', desc: '500 ml lukewarm water + pinch rock salt + ½ lemon. 5 soaked almonds + 2 walnuts. Black coffee.' },
+          { id: 'm2', time: '8:15 AM', name: 'Breakfast', macros: '460 kcal • 34P 44C 16F', desc: 'Savory masala oats (40g oats + veggies) + 3 whole eggs + 2 boiled egg whites on the side.' },
+          { id: 'm3', time: '11:30 AM', name: 'Mid-Morning Snack', macros: '160 kcal • 10P 22C 3F', desc: '1 small orange/sweet lime + 25g roasted chana + 150 ml chaas.' },
+          { id: 'm4', time: '1:30 PM', name: 'Lunch + 10m Walk', macros: '560 kcal • 44P 58C 16F', desc: '150g homestyle chicken/soya-chunk stir fry, 120g cooked brown rice, 100g thick moong dal, 150g salad, 100g cabbage/peas.' },
+          { id: 'm5', time: '4:45 PM', name: 'Pre-Workout', macros: '210 kcal • 25P 23C 2F', desc: '1 scoop Whey Protein in water + 1 small banana.' },
+          { id: 'm6', time: '7:30 / 9:00 PM', name: 'Dinner', macros: '515 kcal • 31P 50C 20F', desc: '120g grilled chicken/fish/paneer, 1.5 jowar rotis, 150g sautéed capsicum-mushroom-spinach, 100g curd.' }
+        ]
+      },
+      {
+        week: 'Wk 6',
+        theme: 'Metabolic Peak',
+        meals: [
+          { id: 'm1', time: '7:15 AM', name: 'Early Morning', macros: '45 kcal • 1P 1C 4F', desc: '500 ml lukewarm water + ½ lemon. 5 soaked almonds + 2 walnut halves. Black coffee/green tea.' },
+          { id: 'm2', time: '8:15 AM', name: 'Breakfast', macros: '460 kcal • 34P 44C 16F', desc: '100g low-fat paneer bhurji + 2 phulkas + 1 scoop whey shake (or 3 whole eggs + 2 whites + 40g oats).' },
+          { id: 'm3', time: '11:30 AM', name: 'Mid-Morning Snack', macros: '160 kcal • 10P 22C 3F', desc: '1 medium pear/guava + 150g plain curd with pumpkin seeds (1 tsp).' },
+          { id: 'm4', time: '1:30 PM', name: 'Lunch + 10m Walk', macros: '560 kcal • 44P 58C 16F', desc: '150g grilled chicken/fish fillet, 120g cooked quinoa or brown rice, 100g masoor dal, 150g cucumber-tomato salad, 100g bhindi.' },
+          { id: 'm5', time: '4:45 PM', name: 'Pre-Workout', macros: '210 kcal • 25P 23C 2F', desc: '1 scoop Whey Protein in water + 1 small banana.' },
+          { id: 'm6', time: '7:30 / 9:00 PM', name: 'Dinner', macros: '515 kcal • 31P 50C 20F', desc: '120g chicken/fish/paneer tikka, 1.5 whole-wheat/bajra rotis, 150g methi or broccoli sabzi, 100g dal soup.' }
+        ]
+      }
     ];
 
     const PREP_TASKS = [
@@ -381,7 +451,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) return JSON.parse(raw);
       } catch (e) {}
-      return { days: {}, shopChecked: {}, prepChecked: {}, workoutChecked: {}, dietChecked: {}, selectedWorkoutDay: 0 };
+      return { days: {}, shopChecked: {}, prepChecked: {}, workoutChecked: {}, dietChecked: {}, selectedWorkoutDay: 0, selectedDietWeek: 0 };
     }
 
     let state = loadState();
@@ -478,10 +548,24 @@
     }
 
     function renderDiet() {
+      const pills = document.getElementById('diet-week-pills');
+      pills.innerHTML = '';
+      const wIdx = state.selectedDietWeek || 0;
+      DIET_WEEKS.forEach((w, i) => {
+        const b = document.createElement('button');
+        b.className = `px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 border transition ${i === wIdx ? 'bg-emerald-500 text-black border-emerald-500' : 'bg-zinc-900 text-zinc-300 border-zinc-800'}`;
+        b.textContent = w.week;
+        b.onclick = () => { state.selectedDietWeek = i; saveState(); renderDiet(); };
+        pills.appendChild(b);
+      });
+
+      const activeWeek = DIET_WEEKS[wIdx];
+      document.getElementById('diet-week-theme').textContent = `${activeWeek.week}: ${activeWeek.theme}`;
+
       const box = document.getElementById('diet-meals');
       box.innerHTML = '';
-      DIET_MEALS.forEach(m => {
-        const key = `${currentDate}_${m.id}`;
+      activeWeek.meals.forEach(m => {
+        const key = `${currentDate}_${activeWeek.week}_${m.id}`;
         const checked = !!state.dietChecked[key];
         const card = document.createElement('button');
         card.className = `check-btn w-full text-left glass-card p-3.5 block transition ${checked ? 'active' : ''}`;
