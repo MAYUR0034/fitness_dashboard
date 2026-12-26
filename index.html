@@ -164,7 +164,34 @@
       <div id="diet-meals" class="space-y-2.5"></div>
     </section>
 
-    <!-- ==================== TAB 4: SHOPPING & PREP ==================== -->
+    <!-- ==================== TAB 4: SUPPLEMENTS ==================== -->
+    <section id="tab-supps" class="tab-panel hidden space-y-4">
+      <div class="glass-card p-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400">Daily Supplement Stack</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">Tap to check off for <span id="supp-date-label" class="text-zinc-200 font-medium"></span></p>
+          </div>
+          <span class="text-xs font-semibold text-emerald-400" id="supp-count">0 / 0</span>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400 px-1">Core / Daily (Strong Evidence)</h3>
+        <div id="supps-core" class="space-y-2.5"></div>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="text-[11px] font-semibold uppercase tracking-wider text-amber-400 px-1">Optional / Doctor Approval First</h3>
+        <div id="supps-optional" class="space-y-2.5"></div>
+      </div>
+
+      <div class="glass-card p-3.5 text-[11px] text-zinc-400 leading-relaxed border-amber-500/30 bg-amber-500/5">
+        <strong class="text-amber-400">Avoid:</strong> Herbal testosterone boosters, fat burners, caffeine pills, and unproven nootropic stacks—they can worsen liver enzymes (ALT 89.2, GGT 68.6).
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SHOPPING & PREP ==================== -->
     <section id="tab-shop" class="tab-panel hidden space-y-4">
       <div class="glass-card p-4 flex items-center justify-between">
         <div>
@@ -195,7 +222,7 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 5: PROGRESS ==================== -->
+    <!-- ==================== TAB 6: PROGRESS ==================== -->
     <section id="tab-progress" class="tab-panel hidden space-y-4">
       <div class="grid grid-cols-3 gap-2.5">
         <div class="glass-card p-3 text-center">
@@ -242,28 +269,32 @@
 
   </main>
 
-  <!-- Bottom Navigation Bar -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800 px-2 py-2 pb-safe">
-    <div class="max-w-md mx-auto grid grid-cols-5 gap-1">
+  <!-- Bottom Navigation Bar (6 Tabs) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800 px-1 py-2 pb-safe">
+    <div class="max-w-md mx-auto grid grid-cols-6 gap-0.5">
       <button data-tab="today" class="tab-btn active flex flex-col items-center py-1 text-zinc-400">
-        <span class="text-lg leading-none">📋</span>
-        <span class="text-[10px] mt-1 font-medium">Today</span>
+        <span class="text-base leading-none">📋</span>
+        <span class="text-[9px] mt-1 font-medium">Today</span>
       </button>
       <button data-tab="workout" class="tab-btn flex flex-col items-center py-1 text-zinc-400">
-        <span class="text-lg leading-none">🏋️</span>
-        <span class="text-[10px] mt-1 font-medium">Workout</span>
+        <span class="text-base leading-none">🏋️</span>
+        <span class="text-[9px] mt-1 font-medium">Workout</span>
       </button>
       <button data-tab="diet" class="tab-btn flex flex-col items-center py-1 text-zinc-400">
-        <span class="text-lg leading-none">🥗</span>
-        <span class="text-[10px] mt-1 font-medium">Diet</span>
+        <span class="text-base leading-none">🥗</span>
+        <span class="text-[9px] mt-1 font-medium">Diet</span>
+      </button>
+      <button data-tab="supps" class="tab-btn flex flex-col items-center py-1 text-zinc-400">
+        <span class="text-base leading-none">💊</span>
+        <span class="text-[9px] mt-1 font-medium">Supps</span>
       </button>
       <button data-tab="shop" class="tab-btn flex flex-col items-center py-1 text-zinc-400">
-        <span class="text-lg leading-none">🛒</span>
-        <span class="text-[10px] mt-1 font-medium">Shop</span>
+        <span class="text-base leading-none">🛒</span>
+        <span class="text-[9px] mt-1 font-medium">Shop</span>
       </button>
       <button data-tab="progress" class="tab-btn flex flex-col items-center py-1 text-zinc-400">
-        <span class="text-lg leading-none">📈</span>
-        <span class="text-[10px] mt-1 font-medium">Progress</span>
+        <span class="text-base leading-none">📈</span>
+        <span class="text-[9px] mt-1 font-medium">Stats</span>
       </button>
     </div>
   </nav>
@@ -279,7 +310,64 @@
       { id: 'workout', label: 'Completed Workout / Zone 2' },
       { id: 'walk', label: '10-min Post-Lunch Walk' },
       { id: 'alcoholFree', label: 'Alcohol-Free Day' },
-      { id: 'supps', label: 'Supplements (Whey, Omega-3, Creatine, Mg)' }
+      { id: 'supps', label: 'Daily Supplements Taken' }
+    ];
+
+    const SUPPLEMENTS = [
+      {
+        id: 'whey',
+        group: 'core',
+        name: 'Whey Protein (1 scoop)',
+        dose: '24–25g protein',
+        when: '4:45 PM (pre-workout) or post-workout',
+        duration: 'Ongoing (safe long-term)',
+        note: 'Add a 2nd scoop only on veg/busy days if falling short of 145g protein.'
+      },
+      {
+        id: 'creatine',
+        group: 'core',
+        name: 'Creatine Monohydrate',
+        dose: '3–5g daily',
+        when: 'Anytime (mix into your whey shake)',
+        duration: 'Daily, year-round (no cycling needed)',
+        note: 'Drink 3.5L+ water daily. Supports strength & brain fog.'
+      },
+      {
+        id: 'omega3',
+        group: 'core',
+        name: 'Omega-3 Fish Oil',
+        dose: '1,000 mg combined EPA+DHA',
+        when: 'With lunch or dinner (with food)',
+        duration: 'Daily, ongoing',
+        note: 'Check back label for EPA+DHA total. Targets hs-CRP (2.30) & triglycerides.'
+      },
+      {
+        id: 'magnesium',
+        group: 'core',
+        name: 'Magnesium Glycinate',
+        dose: '200–300 mg elemental',
+        when: '45 mins before bed (~10:15 PM)',
+        duration: 'Daily, ongoing',
+        note: 'Supports deep sleep, HRV & muscle recovery.'
+      },
+      {
+        id: 'vitd3',
+        group: 'optional',
+        name: 'Vitamin D3 (Low Dose)',
+        dose: '1,000–2,000 IU daily',
+        when: 'With breakfast (fat-containing meal)',
+        duration: '8–12 weeks, then retest D3 & Calcium',
+        note: 'WAIT for doctor approval first — your Serum Calcium is 10.78 mg/dL.'
+      },
+      {
+        id: 'bcomplex',
+        group: 'optional',
+        name: 'Methylated B-Complex / Folate',
+        dose: '1 tablet daily',
+        when: 'With breakfast',
+        duration: '12 weeks, then retest Homocysteine',
+        note: 'Confirm with doctor. Helps lower Homocysteine (17.69 µmol/L); B12 (557) is fine.'
+      }
     ];
 
     const WORKOUTS = [
@@ -449,9 +537,13 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.suppsChecked) parsed.suppsChecked = {};
+          return parsed;
+        }
       } catch (e) {}
-      return { days: {}, shopChecked: {}, prepChecked: {}, workoutChecked: {}, dietChecked: {}, selectedWorkoutDay: 0, selectedDietWeek: 0 };
+      return { days: {}, shopChecked: {}, prepChecked: {}, workoutChecked: {}, dietChecked: {}, suppsChecked: {}, selectedWorkoutDay: 0, selectedDietWeek: 0 };
     }
 
     let state = loadState();
@@ -589,6 +681,42 @@
       });
     }
 
+    function renderSupps() {
+      document.getElementById('supp-date-label').textContent = currentDate;
+      const coreBox = document.getElementById('supps-core');
+      const optBox = document.getElementById('supps-optional');
+      coreBox.innerHTML = '';
+      optBox.innerHTML = '';
+
+      let done = 0;
+      SUPPLEMENTS.forEach(s => {
+        const key = `${currentDate}_${s.id}`;
+        const checked = !!state.suppsChecked[key];
+        if (checked) done++;
+
+        const card = document.createElement('button');
+        card.className = `check-btn w-full text-left glass-card p-3.5 block transition ${checked ? 'active' : ''}`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-semibold text-white">${s.name}</div>
+              <div class="text-[11px] text-emerald-400 mt-0.5">${s.dose} • ${s.when}</div>
+            </div>
+            <span class="text-base shrink-0">${checked ? '✓' : '○'}</span>
+          </div>
+          <div class="text-[11px] text-zinc-300 mt-1.5"><strong class="text-zinc-400">Duration:</strong> ${s.duration}</div>
+          <div class="text-[11px] text-zinc-400 mt-1 leading-relaxed">${s.note}</div>
+        `;
+        card.onclick = () => {
+          state.suppsChecked[key] = !state.suppsChecked[key];
+          saveState();
+          renderSupps();
+        };
+        (s.group === 'core' ? coreBox : optBox).appendChild(card);
+      });
+      document.getElementById('supp-count').textContent = `${done} / ${SUPPLEMENTS.length}`;
+    }
+
     function renderShop() {
       const prepBox = document.getElementById('prep-list');
       prepBox.innerHTML = '';
@@ -676,6 +804,7 @@
       renderToday();
       renderWorkout();
       renderDiet();
+      renderSupps();
     });
 
     ['weight', 'recovery', 'rhr', 'hrv', 'sleep', 'steps'].forEach(field => {
@@ -719,6 +848,7 @@
     renderToday();
     renderWorkout();
     renderDiet();
+    renderSupps();
     renderShop();
   </script>
 </body>
