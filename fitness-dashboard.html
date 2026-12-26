@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>94 → 80 kg Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: 90px;
+    }
+    .glass-card {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 16px;
+    }
+    .check-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+    .tab-btn.active {
+      color: #10b981;
+    }
+    input[type="number"], input[type="date"] {
+      color-scheme: dark;
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500 selection:text-black">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800 px-4 py-3 flex items-center justify-between">
+    <div>
+      <h1 class="text-lg font-bold tracking-tight text-white">94 <span class="text-emerald-400">→</span> 80 kg</h1>
+      <p class="text-xs text-zinc-400" id="header-subtitle">Daily Target: 2,000 kcal • 145g P</p>
+    </div>
+    <div class="text-right">
+      <div class="text-xs text-zinc-400">Alcohol-Free</div>
+      <div class="text-sm font-bold text-emerald-400"><span id="streak-badge">0</span> day streak</div>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ==================== TAB 1: TODAY ==================== -->
+    <section id="tab-today" class="tab-panel space-y-4">
+      <div class="glass-card p-4 flex items-center justify-between">
+        <span class="text-sm font-medium text-zinc-300">Log Date</span>
+        <input id="today-date" type="date" class="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+      </div>
+
+      <!-- Biometrics & WHOOP -->
+      <div class="glass-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400">Morning & WHOOP</h2>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">Auto-saved</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block">
+            <span class="text-xs text-zinc-400">Weight (kg)</span>
+            <input id="input-weight" type="number" step="0.1" placeholder="94.0" class="mt-1 w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base font-semibold text-white focus:outline-none focus:border-emerald-500" />
+          </label>
+          <label class="block">
+            <span class="text-xs text-zinc-400">WHOOP Recovery %</span>
+            <input id="input-recovery" type="number" min="0" max="100" placeholder="65" class="mt-1 w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base font-semibold text-white focus:outline-none focus:border-emerald-500" />
+          </label>
+          <label class="block">
+            <span class="text-xs text-zinc-400">RHR (bpm)</span>
+            <input id="input-rhr" type="number" placeholder="64" class="mt-1 w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base font-semibold text-white focus:outline-none focus:border-emerald-500" />
+          </label>
+          <label class="block">
+            <span class="text-xs text-zinc-400">HRV (ms)</span>
+            <input id="input-hrv" type="number" placeholder="45" class="mt-1 w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base font-semibold text-white focus:outline-none focus:border-emerald-500" />
+          </label>
+          <label class="block">
+            <span class="text-xs text-zinc-400">Sleep (hrs)</span>
+            <input id="input-sleep" type="number" step="0.1" placeholder="7.5" class="mt-1 w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base font-semibold text-white focus:outline-none focus:border-emerald-500" />
+          </label>
+          <label class="block">
+            <span class="text-xs text-zinc-400">Daily Steps</span>
+            <input id="input-steps" type="number" step="100" placeholder="7500" class="mt-1 w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base font-semibold text-white focus:outline-none focus:border-emerald-500" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Daily Habits Checklist -->
+      <div class="glass-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400">Daily Non-Negotiables</h2>
+          <span class="text-xs font-medium text-emerald-400" id="habit-count">0 / 7</span>
+        </div>
+        <div id="habit-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: WORKOUT ==================== -->
+    <section id="tab-workout" class="tab-panel hidden space-y-4">
+      <div class="glass-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400">12-Week Gym Split</h2>
+          <span class="text-[11px] text-zinc-400">Wk 1–4: RIR 2–3</span>
+        </div>
+        <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1" id="workout-day-pills"></div>
+      </div>
+
+      <div class="glass-card p-4 space-y-3">
+        <div>
+          <h3 id="workout-title" class="text-base font-bold text-white"></h3>
+          <p id="workout-subtitle" class="text-xs text-emerald-400 mt-0.5"></p>
+        </div>
+        <div id="workout-exercises" class="space-y-2"></div>
+        <div class="pt-2 border-t border-zinc-800 text-xs text-zinc-400">
+          <strong>Progression:</strong> Wk 1–4 focus on form & 7.5k steps • Wk 5–8 add 1 set to first 2 lifts • Wk 9–12 push RIR 1–2 & 10k steps.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DIET ==================== -->
+    <section id="tab-diet" class="tab-panel hidden space-y-4">
+      <div class="glass-card p-4">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400 mb-3">Daily Macros Target</h2>
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="bg-zinc-900 rounded-xl p-2 border border-zinc-800">
+            <div class="text-sm font-bold text-white">2,000</div>
+            <div class="text-[10px] text-zinc-400">kcal</div>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2 border border-zinc-800">
+            <div class="text-sm font-bold text-emerald-400">145g</div>
+            <div class="text-[10px] text-zinc-400">Protein</div>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2 border border-zinc-800">
+            <div class="text-sm font-bold text-amber-400">200g</div>
+            <div class="text-[10px] text-zinc-400">Carbs</div>
+          </div>
+          <div class="bg-zinc-900 rounded-xl p-2 border border-zinc-800">
+            <div class="text-sm font-bold text-sky-400">68g</div>
+            <div class="text-[10px] text-zinc-400">Fats</div>
+          </div>
+        </div>
+        <p class="text-[11px] text-zinc-400 mt-3">
+          <strong>Water:</strong> 3.5–4L • <strong>Fibre:</strong> 32–38g • Avoid sugar, maida, alcohol & caffeine after 2 PM.
+        </p>
+      </div>
+
+      <div id="diet-meals" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 4: SHOPPING & PREP ==================== -->
+    <section id="tab-shop" class="tab-panel hidden space-y-4">
+      <div class="glass-card p-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400">Weekend Shopping & Prep</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Est. weekly budget: <span class="text-emerald-400 font-semibold">~₹2,275</span></p>
+        </div>
+        <button id="btn-reset-shop" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 hover:bg-zinc-700 border border-zinc-700">
+          Reset Week
+        </button>
+      </div>
+
+      <!-- Sunday Meal Prep Checklist -->
+      <div class="glass-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Sunday Meal Prep (90 min)</h3>
+          <span class="text-xs text-emerald-400" id="prep-count">0 / 5</span>
+        </div>
+        <div id="prep-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Grocery List -->
+      <div class="glass-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Weekly Grocery List</h3>
+          <span class="text-xs text-emerald-400" id="shop-count">0 / 0</span>
+        </div>
+        <div id="grocery-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: PROGRESS ==================== -->
+    <section id="tab-progress" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="glass-card p-3 text-center">
+          <div class="text-[11px] text-zinc-400">Start</div>
+          <div class="text-lg font-bold text-white">94.0</div>
+        </div>
+        <div class="glass-card p-3 text-center">
+          <div class="text-[11px] text-zinc-400">Current</div>
+          <div class="text-lg font-bold text-emerald-400" id="stat-current">—</div>
+        </div>
+        <div class="glass-card p-3 text-center">
+          <div class="text-[11px] text-zinc-400">To Go</div>
+          <div class="text-lg font-bold text-amber-400" id="stat-remaining">14.0</div>
+        </div>
+      </div>
+
+      <div class="glass-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400">Weight Trend (kg)</h2>
+          <span class="text-[11px] text-zinc-400">Goal: 80.0 kg</span>
+        </div>
+        <div class="relative h-56">
+          <canvas id="weightChart"></canvas>
+        </div>
+      </div>
+
+      <div class="glass-card p-4 space-y-2">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400">Medical Retest Milestones (Wk 12)</h2>
+        <ul class="text-xs text-zinc-300 space-y-1.5 list-disc list-inside">
+          <li>Morning Total & Free Testosterone (prior: 6.24 ng/dL)</li>
+          <li>Liver Enzymes: SGPT/ALT (89.2) & GGT (68.6)</li>
+          <li>HbA1c (6.0% → target &lt;5.7%) & Homocysteine (17.69)</li>
+          <li>Serum Calcium (10.78) before any high-dose Vitamin D3</li>
+        </ul>
+      </div>
+
+      <div class="glass-card p-4 flex items-center justify-between">
+        <span class="text-xs text-zinc-400">Stored privately on your iPhone</span>
+        <button id="btn-export" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/40 font-medium">
+          Export JSON
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800 px-2 py-2 pb-safe">
+    <div class="max-w-md mx-auto grid grid-cols-5 gap-1">
+      <button data-tab="today" class="tab-btn active flex flex-col items-center py-1 text-zinc-400">
+        <span class="text-lg leading-none">📋</span>
+        <span class="text-[10px] mt-1 font-medium">Today</span>
+      </button>
+      <button data-tab="workout" class="tab-btn flex flex-col items-center py-1 text-zinc-400">
+        <span class="text-lg leading-none">🏋️</span>
+        <span class="text-[10px] mt-1 font-medium">Workout</span>
+      </button>
+      <button data-tab="diet" class="tab-btn flex flex-col items-center py-1 text-zinc-400">
+        <span class="text-lg leading-none">🥗</span>
+        <span class="text-[10px] mt-1 font-medium">Diet</span>
+      </button>
+      <button data-tab="shop" class="tab-btn flex flex-col items-center py-1 text-zinc-400">
+        <span class="text-lg leading-none">🛒</span>
+        <span class="text-[10px] mt-1 font-medium">Shop</span>
+      </button>
+      <button data-tab="progress" class="tab-btn flex flex-col items-center py-1 text-zinc-400">
+        <span class="text-lg leading-none">📈</span>
+        <span class="text-[10px] mt-1 font-medium">Progress</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'mayur_fitness_dashboard_v1';
+    const TODAY_ISO = new Date().toISOString().split('T')[0];
+
+    const HABITS = [
+      { id: 'kcal', label: 'Hit 2,000 kcal target' },
+      { id: 'protein', label: 'Hit 145g Protein' },
+      { id: 'water', label: 'Drank 3.5L+ Water' },
+      { id: 'workout', label: 'Completed Workout / Zone 2' },
+      { id: 'walk', label: '10-min Post-Lunch Walk' },
+      { id: 'alcoholFree', label: 'Alcohol-Free Day' },
+      { id: 'supps', label: 'Supplements (Whey, Omega-3, Creatine, Mg)' }
+    ];
+
+    const WORKOUTS = [
+      {
+        day: 'Mon',
+        title: 'Upper Body A (Push Focus)',
+        subtitle: 'Office Day • 5:15–6:15 PM',
+        exercises: [
+          'Dumbbell Flat Bench Press — 3×8–12 (90s rest)',
+          'Seated Cable Row — 3×10–12 (90s rest)',
+          'Standing Overhead DB Press — 3×10–12 (90s rest)',
+          'Lat Pulldown (Wide Grip) — 3×10–12 (90s rest)',
+          'Cable Tricep Rope Pushdown — 3×12–15 (60s rest)',
+          'Incline Treadmill Walk — 15 min (Inc 6–8, Spd 4.5–5)'
+        ]
+      },
+      {
+        day: 'Tue',
+        title: 'Lower Body A (Quad & Glute)',
+        subtitle: 'Office Day • 5:15–6:15 PM',
+        exercises: [
+          'Goblet / Barbell Back Squat — 3×8–12 (120s rest)',
+          'Leg Press — 3×10–12 (90s rest)',
+          'Dumbbell Walking Lunges — 2×10 / leg (90s rest)',
+          'Standing Calf Raises — 3×15 (60s rest)',
+          'Dead Bug / Plank — 3×45 sec (60s rest)'
+        ]
+      },
+      {
+        day: 'Wed',
+        title: 'Zone 2 Cardio, Core & Mobility',
+        subtitle: 'WFH Day • 7:30–8:20 AM',
+        exercises: [
+          'Zone 2 Brisk Walk / Cycling — 30 min (120–135 BPM)',
+          'Hanging Knee Raises — 3×12 (60s rest)',
+          'Side Planks — 2×30s each side',
+          'Mobility: Hip flexor, thoracic & hamstring (10 min)'
+        ]
+      },
+      {
+        day: 'Thu',
+        title: 'Upper Body B (Pull Focus)',
+        subtitle: 'Office Day • 5:15–6:15 PM',
+        exercises: [
+          'Incline Dumbbell Press — 3×8–12 (90s rest)',
+          'One-Arm Dumbbell Row — 3×10–12 / side (90s rest)',
+          'Lateral Raises — 3×12–15 (60s rest)',
+          'Face Pulls (Posture) — 3×15 (60s rest)',
+          'Dumbbell Bicep Curls — 3×12 (60s rest)',
+          'Incline Treadmill Walk — 15 min'
+        ]
+      },
+      {
+        day: 'Fri',
+        title: 'Lower Body B (Hamstring & Hinge)',
+        subtitle: 'WFH Day • 7:30–8:30 AM',
+        exercises: [
+          'Romanian Deadlift (RDL) — 3×8–12 (120s rest)',
+          'Hamstring Curl Machine — 3×12 (60s rest)',
+          'Step-ups (BW or Light DB) — 3×10 / leg (60s rest)',
+          "Farmer's Carry — 3×40 meters (60s rest)",
+          'Steady Cycling / Walk — 15 min'
+        ]
+      },
+      {
+        day: 'Sat',
+        title: 'Full Body Conditioning',
+        subtitle: 'Weekend • 50 mins',
+        exercises: [
+          'Circuit (3 rounds): 15 KB Swings, 10–15 Push-ups, 15 Squats, 30s Ropes/Jacks',
+          'Zone 2 Walk / Light Jog — 25 min'
+        ]
+      }
+    ];
+
+    const DIET_MEALS = [
+      { id: 'm1', time: '7:15 AM', name: 'Early Morning', macros: '45 kcal • 1P 1C 4F', desc: '500 ml lukewarm water + pinch rock salt + ½ lemon. 5 soaked almonds + 2 walnut halves. Black coffee/green tea.' },
+      { id: 'm2', time: '8:15 AM', name: 'Breakfast', macros: '460 kcal • 34P 44C 16F', desc: '3 whole eggs + 2 egg whites, 40g oats + 100 ml toned milk + 10g chia + ½ apple (or 100g low-fat paneer bhurji + 1 scoop whey + 2 phulkas).' },
+      { id: 'm3', time: '11:30 AM', name: 'Mid-Morning Snack', macros: '160 kcal • 10P 22C 3F', desc: '1 medium guava/orange + 150g plain curd (or 100g Greek yogurt) with roasted jeera.' },
+      { id: 'm4', time: '1:30 PM', name: 'Lunch + 10m Walk', macros: '560 kcal • 44P 58C 16F', desc: '150g raw chicken/fish (or 120g low-fat paneer), 120g cooked brown rice or 2 rotis, 100g dal, 150g salad, 100g sabzi.' },
+      { id: 'm5', time: '4:45 PM', name: 'Pre-Workout', macros: '210 kcal • 25P 23C 2F', desc: '1 scoop Whey Protein in 250 ml water + 1 small banana.' },
+      { id: 'm6', time: '7:30 / 9:00 PM', name: 'Dinner', macros: '515 kcal • 31P 50C 20F', desc: '120g chicken/fish/paneer (or 4 whites + 1 whole egg), 1.5 jowar/wheat rotis, 150g palak/methi/broccoli, 100g dal soup.' }
+    ];
+
+    const PREP_TASKS = [
+      'Batch-boil 12–15 eggs (store unpeeled in fridge)',
+      'Marinate 1.2 kg chicken in two 600g bags (cook batch 1)',
+      'Chop cucumber, carrot & wash spinach (line with paper towel)',
+      'Pressure cook 350g moong/masoor dal with turmeric & salt',
+      'Pre-portion 5 almonds + 2 walnut halves into 7 small pouches'
+    ];
+
+    const GROCERIES = [
+      { cat: 'Protein', items: ['Eggs — 24–30 (₹220)', 'Chicken Breast — 1.2 kg (₹360)', 'Fish (Rohu/Surmai/Basa) — 500 g (₹250)', 'Low-fat Paneer — 400 g (₹160)'] },
+      { cat: 'Dairy', items: ['Toned Milk — 3 L (₹180)', 'Plain Curd — 1 kg (₹80)'] },
+      { cat: 'Carbs & Grains', items: ['Rolled Oats — 400 g (₹110)', 'Whole Wheat / Jowar Atta — 1 kg (₹65)', 'Brown / Parboiled Rice — 500 g (₹55)', 'Moong / Masoor Dal — 350 g (₹55)'] },
+      { cat: 'Veggies & Fruits', items: ['Palak / Methi / Broccoli — 600 g (₹80)', 'Cucumber, Carrot, Tomato, Onion — 2 kg (₹100)', 'Bhindi / Gobhi / Beans / Capsicum — 1 kg (₹90)', 'Guava / Apple / Pear — 1 kg (₹120)', 'Small Bananas — 1 dozen (₹60)'] },
+      { cat: 'Nuts, Seeds & Fats', items: ['Almonds (100g) + Walnuts (50g) + Chia (70g) (₹210)', 'Mustard / Olive Oil / Ghee — ~150 ml/wk (₹120)'] }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { days: {}, shopChecked: {}, prepChecked: {}, workoutChecked: {}, dietChecked: {}, selectedWorkoutDay: 0 };
+    }
+
+    let state = loadState();
+    let currentDate = TODAY_ISO;
+    let weightChart = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStreak();
+    }
+
+    function getDayData(dateStr) {
+      if (!state.days[dateStr]) {
+        state.days[dateStr] = { weight: '', recovery: '', rhr: '', hrv: '', sleep: '', steps: '', habits: {} };
+      }
+      return state.days[dateStr];
+    }
+
+    function updateStreak() {
+      let streak = 0;
+      const d = new Date(TODAY_ISO);
+      while (true) {
+        const iso = d.toISOString().split('T')[0];
+        if (state.days[iso] && state.days[iso].habits && state.days[iso].habits.alcoholFree) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      document.getElementById('streak-badge').textContent = streak;
+    }
+
+    function renderToday() {
+      const data = getDayData(currentDate);
+      document.getElementById('today-date').value = currentDate;
+      document.getElementById('input-weight').value = data.weight;
+      document.getElementById('input-recovery').value = data.recovery;
+      document.getElementById('input-rhr').value = data.rhr;
+      document.getElementById('input-hrv').value = data.hrv;
+      document.getElementById('input-sleep').value = data.sleep;
+      document.getElementById('input-steps').value = data.steps;
+
+      const list = document.getElementById('habit-list');
+      list.innerHTML = '';
+      let done = 0;
+      HABITS.forEach(h => {
+        const checked = !!data.habits[h.id];
+        if (checked) done++;
+        const btn = document.createElement('button');
+        btn.className = `check-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-zinc-800 bg-zinc-900 text-left text-sm transition ${checked ? 'active' : 'text-zinc-200'}`;
+        btn.innerHTML = `<span>${h.label}</span><span class="text-base">${checked ? '✓' : '○'}</span>`;
+        btn.onclick = () => {
+          data.habits[h.id] = !data.habits[h.id];
+          saveState();
+          renderToday();
+        };
+        list.appendChild(btn);
+      });
+      document.getElementById('habit-count').textContent = `${done} / ${HABITS.length}`;
+    }
+
+    function renderWorkout() {
+      const pills = document.getElementById('workout-day-pills');
+      pills.innerHTML = '';
+      const idx = state.selectedWorkoutDay || 0;
+      WORKOUTS.forEach((w, i) => {
+        const b = document.createElement('button');
+        b.className = `px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 border transition ${i === idx ? 'bg-emerald-500 text-black border-emerald-500' : 'bg-zinc-900 text-zinc-300 border-zinc-800'}`;
+        b.textContent = w.day;
+        b.onclick = () => { state.selectedWorkoutDay = i; saveState(); renderWorkout(); };
+        pills.appendChild(b);
+      });
+
+      const current = WORKOUTS[idx];
+      document.getElementById('workout-title').textContent = current.title;
+      document.getElementById('workout-subtitle').textContent = current.subtitle;
+
+      const exBox = document.getElementById('workout-exercises');
+      exBox.innerHTML = '';
+      current.exercises.forEach((ex, i) => {
+        const key = `${currentDate}_${current.day}_${i}`;
+        const checked = !!state.workoutChecked[key];
+        const btn = document.createElement('button');
+        btn.className = `check-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl border border-zinc-800 bg-zinc-900 text-left text-xs transition ${checked ? 'active' : 'text-zinc-200'}`;
+        btn.innerHTML = `<span class="pr-2">${ex}</span><span class="text-sm shrink-0">${checked ? '✓' : '○'}</span>`;
+        btn.onclick = () => {
+          state.workoutChecked[key] = !state.workoutChecked[key];
+          saveState();
+          renderWorkout();
+        };
+        exBox.appendChild(btn);
+      });
+    }
+
+    function renderDiet() {
+      const box = document.getElementById('diet-meals');
+      box.innerHTML = '';
+      DIET_MEALS.forEach(m => {
+        const key = `${currentDate}_${m.id}`;
+        const checked = !!state.dietChecked[key];
+        const card = document.createElement('button');
+        card.className = `check-btn w-full text-left glass-card p-3.5 block transition ${checked ? 'active' : ''}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-emerald-400">${m.time}</span>
+              <span class="text-sm font-semibold text-white ml-2">${m.name}</span>
+            </div>
+            <span class="text-base">${checked ? '✓' : '○'}</span>
+          </div>
+          <div class="text-[11px] text-zinc-400 mt-1">${m.macros}</div>
+          <div class="text-xs text-zinc-300 mt-1.5 leading-relaxed">${m.desc}</div>
+        `;
+        card.onclick = () => {
+          state.dietChecked[key] = !state.dietChecked[key];
+          saveState();
+          renderDiet();
+        };
+        box.appendChild(card);
+      });
+    }
+
+    function renderShop() {
+      const prepBox = document.getElementById('prep-list');
+      prepBox.innerHTML = '';
+      let pDone = 0;
+      PREP_TASKS.forEach((t, i) => {
+        const checked = !!state.prepChecked[i];
+        if (checked) pDone++;
+        const btn = document.createElement('button');
+        btn.className = `check-btn w-full flex items-center justify-between px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-900 text-left text-xs transition ${checked ? 'active' : 'text-zinc-200'}`;
+        btn.innerHTML = `<span class="pr-2">${t}</span><span>${checked ? '✓' : '○'}</span>`;
+        btn.onclick = () => { state.prepChecked[i] = !state.prepChecked[i]; saveState(); renderShop(); };
+        prepBox.appendChild(btn);
+      });
+      document.getElementById('prep-count').textContent = `${pDone} / ${PREP_TASKS.length}`;
+
+      const gBox = document.getElementById('grocery-list');
+      gBox.innerHTML = '';
+      let gTotal = 0, gDone = 0;
+      GROCERIES.forEach(group => {
+        const div = document.createElement('div');
+        div.innerHTML = `<div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">${group.cat}</div>`;
+        const stack = document.createElement('div');
+        stack.className = 'space-y-1.5';
+        group.items.forEach(item => {
+          gTotal++;
+          const checked = !!state.shopChecked[item];
+          if (checked) gDone++;
+          const btn = document.createElement('button');
+          btn.className = `check-btn w-full flex items-center justify-between px-3 py-2 rounded-xl border border-zinc-800 bg-zinc-900 text-left text-xs transition ${checked ? 'active line-through opacity-75' : 'text-zinc-200'}`;
+          btn.innerHTML = `<span class="pr-2">${item}</span><span>${checked ? '✓' : '○'}</span>`;
+          btn.onclick = () => { state.shopChecked[item] = !state.shopChecked[item]; saveState(); renderShop(); };
+          stack.appendChild(btn);
+        });
+        div.appendChild(stack);
+        gBox.appendChild(div);
+      });
+      document.getElementById('shop-count').textContent = `${gDone} / ${gTotal}`;
+    }
+
+    function renderProgress() {
+      const dates = Object.keys(state.days).sort();
+      const labels = [];
+      const values = [];
+      dates.forEach(d => {
+        const w = parseFloat(state.days[d].weight);
+        if (!isNaN(w)) { labels.push(d.slice(5)); values.push(w); }
+      });
+
+      const currentW = values.length ? values[values.length - 1] : 94.0;
+      document.getElementById('stat-current').textContent = currentW.toFixed(1);
+      document.getElementById('stat-remaining').textContent = Math.max(0, currentW - 80).toFixed(1);
+
+      const ctx = document.getElementById('weightChart').getContext('2d');
+      if (weightChart) weightChart.destroy();
+      weightChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels.length ? labels : ['Start'],
+          datasets: [{
+            label: 'Weight (kg)',
+            data: values.length ? values : [94.0],
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 4,
+            pointBackgroundColor: '#10b981'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { suggestedMin: 79, suggestedMax: 95, grid: { color: '#27272a' }, ticks: { color: '#a1a1aa', font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { color: '#a1a1aa', font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    // Bind Today Inputs
+    document.getElementById('today-date').addEventListener('change', e => {
+      currentDate = e.target.value || TODAY_ISO;
+      renderToday();
+      renderWorkout();
+      renderDiet();
+    });
+
+    ['weight', 'recovery', 'rhr', 'hrv', 'sleep', 'steps'].forEach(field => {
+      document.getElementById(`input-${field}`).addEventListener('input', e => {
+        getDayData(currentDate)[field] = e.target.value;
+        saveState();
+      });
+    });
+
+    document.getElementById('btn-reset-shop').addEventListener('click', () => {
+      if (confirm('Reset all weekly shopping & Sunday prep checkboxes?')) {
+        state.shopChecked = {};
+        state.prepChecked = {};
+        saveState();
+        renderShop();
+      }
+    });
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `fitness-backup-${TODAY_ISO}.json`;
+      a.click();
+    });
+
+    // Tab Navigation
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${target}`).classList.remove('hidden');
+        if (target === 'progress') renderProgress();
+      });
+    });
+
+    // Init
+    updateStreak();
+    renderToday();
+    renderWorkout();
+    renderDiet();
+    renderShop();
+  </script>
+</body>
+</html>
